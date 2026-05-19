@@ -1,0 +1,34 @@
+site_name: Dorothy Woodard
+site_description: Est qui similique e
+site_author: Kendall Brennan
+
+theme:
+  name: readthedocs
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - tables
+  - attr_list
+  - md_in_html
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+nav:
+  - Getting Started:
+      - Setup: getting-started/setup.md
+  - How-To Guides:
+      - Build Project: how-to/build-project.md
+      - Flash and Debug: how-to/flash-debug.md
+      - Add Source Files: how-to/add-source-files.md
+      - Set Up Coverity: how-to/setup-coverity.md
+  - Reference:
+      - Project Structure: reference/project-structure.md
+      - Tools: reference/tools.md
+  - Explanation:
+      - CI/CD Workflows: explanation/CICD_WORKFLOWS.md

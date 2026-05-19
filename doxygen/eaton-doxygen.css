@@ -1,0 +1,31 @@
+/* Eaton branding overrides for doxygen-awesome theme */
+/* Matches Eaton blue (#005eb8) used in the Sphinx RTD docs */
+
+/* Light mode */
+html {
+    --primary-color: #005eb8;
+    --primary-dark-color: #004a93;
+    --primary-light-color: #1a7fd4;
+}
+
+/* Dark mode */
+html.dark-mode {
+    --primary-color: #1a7fd4;
+    --primary-dark-color: #005eb8;
+    --primary-light-color: #4da3e8;
+}
+
+/* Fix: #nav-sync button unclickable in Doxygen 1.9.x
+   The button is position:absolute but its containing block is #side-nav
+   (not the #nav-tree scroll container).  This cross-context mismatch causes
+   the scroll container to intercept pointer events before they reach the
+   button.  Adding position:relative to #nav-tree makes it the containing
+   block, keeping #nav-sync inside the same overflow context so clicks land
+   correctly. */
+#nav-tree {
+    position: relative;
+}
+
+#nav-sync {
+    z-index: 10;
+}

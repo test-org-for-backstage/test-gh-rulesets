@@ -1,0 +1,4 @@
+[submodule "src/STM32H7"]
+	path = src/STM32H7
+	url = https://github.com/STMicroelectronics/STM32CubeH7.git
+	shallow = true

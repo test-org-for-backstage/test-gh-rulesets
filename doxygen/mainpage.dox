@@ -1,0 +1,32 @@
+/**
+ * @mainpage API Documentation
+ *
+ * @section intro Introduction
+ *
+ * Welcome to the API documentation for the **Dorothy Woodard** firmware project.
+ *
+ * Est qui similique e
+ *
+ * This project targets the **STMicroelectronics STM32H7**
+ * (STM32H753ZI) microcontroller.
+ *
+ * This documentation is auto-generated from source code comments using
+ * [Doxygen](https://www.doxygen.nl/).
+ *
+ * @section modules Modules
+ *
+ * - **Core** - Application entry point and HAL configuration
+ * - **Interrupts** - Interrupt service routines
+ *
+ * @section navigation Navigation
+ *
+ * Use the sidebar tree or the tabs above to browse:
+ * - **Files** - Browse source files and headers
+ * - **Data Structures** - View structs and typedefs
+ * - **Globals** - Search functions, variables, and macros
+ *
+ * @section further Further Reading
+ *
+ * For project setup, build instructions, and user guides, see the
+ * project documentation in the `docs/` directory.
+ */

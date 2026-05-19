@@ -1,0 +1,162 @@
+
+name: Build software, build documentation and Report Memory Usage
+
+on:
+  push:
+    branches:
+      - "main"
+  workflow_dispatch:
+  schedule:
+    - cron: '0 23 * * 0'  # Weekly Coverity scan on Sunday
+
+# Required vars (Settings > Secrets and variables > Actions > Variables):
+#   COVERITY_USERNAME  - Coverity login email
+#   COVERITY_URI       - Coverity server (e.g., coverity.example.com)
+#   COVERITY_STREAM    - Target stream name
+#   COVERITY_PROJECT   - Project name in Coverity
+#   COVERITY_REPORT    - Report name to query for issues
+#
+# Required secrets (Settings > Secrets and variables > Actions > Secrets):
+#   COVERITY_AUTH_KEY  - Coverity authentication key
+
+env:
+  COV_USER: ${{ vars.COVERITY_USERNAME }}
+  COV_KEY: ${{ secrets.COVERITY_AUTH_KEY }}
+  COV_URI: ${{ vars.COVERITY_URI }}
+  COV_STREAM: ${{ vars.COVERITY_STREAM }}
+  COV_PROJECT: ${{ vars.COVERITY_PROJECT }}
+  COV_REPORT: ${{ vars.COVERITY_REPORT }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install ARM toolchain and Doxygen
+        run: |
+          sudo apt update
+          sudo apt install -y \
+            gcc-arm-none-eabi=15:13.2.rel1-2 \
+            binutils-arm-none-eabi=2.42-1ubuntu1+23 \
+            doxygen=1.9.8+ds-2build5 \
+            jq
+
+      - name: Setup Coverity
+        run: |
+          curl -sL -u "$COV_USER:$COV_KEY" \
+            "https://$COV_URI/downloadFile.htm?fn=cov-analysis-linux64.tar.gz" | tar xz
+          COV_BIN=$(ls -d "$PWD"/cov-analysis-linux64-*/bin)
+          echo "$COV_BIN" >> $GITHUB_PATH
+          curl -sL -u "$COV_USER:$COV_KEY" \
+            "https://$COV_URI/downloadFile.htm" --data-urlencode "fn=license.dat" \
+            -o "$COV_BIN/license.dat"
+
+      - name: Configure Debug Preset
+        run: cmake --preset Debug
+        working-directory: src
+
+      - name: Build Debug Preset (with Coverity capture)
+        working-directory: src
+        run: |
+          cov-configure --gcc --compiler arm-none-eabi-gcc --template
+          cov-build --dir idir cmake --build --preset Debug
+
+      - name: Build Doxygen Documentation
+        run: cmake --build --preset Debug --target doxygen
+        working-directory: src
+
+      - name: Generate Memory Usage Report
+        uses: etn-corp/memtab@v1.0.6
+        with:
+          sdk_path: /usr/bin
+
+          elf: src/build/Debug/dorothy_woodard.elf
+
+
+      - name: Coverity Analyze and Submit
+        working-directory: src
+        run: |
+          # Secure the auth key file
+          umask 077
+          echo "$COV_KEY" > /tmp/cov-auth.key
+
+          # Strip https:// from URI if user included it
+          COV_URI_CLEAN=$(echo "$COV_URI" | sed 's|^https://||')
+
+          cov-analyze --dir idir --all --strip-path "${{ github.workspace }}"
+          cov-commit-defects --dir idir \
+            --url "https://$COV_URI_CLEAN" \
+            --auth-key-file /tmp/cov-auth.key \
+            --stream "$COV_STREAM"
+          rm -f /tmp/cov-auth.key
+
+      - name: Generate Coverity HTML Report
+        if: success() || failure()
+        working-directory: src
+        run: |
+          mkdir -p ${{ github.workspace }}/coverity-artifacts/html_report
+          cov-format-errors --dir idir --html-output ${{ github.workspace }}/coverity-artifacts/html_report
+
+          # Copy metrics file if it exists (useful for code analysis)
+          METRICS_FILE=$(find . -name "FUNCTION.metrics.xml.gz" 2>/dev/null | head -1)
+          if [ -n "$METRICS_FILE" ]; then
+            cp "$METRICS_FILE" ${{ github.workspace }}/coverity-artifacts/
+          fi
+
+      - name: Check for Coverity Issues
+        id: check-issues
+        run: |
+          mkdir -p ${{ github.workspace }}/coverity-artifacts
+          AUTH=$(echo -n "$COV_USER:$COV_KEY" | base64 -w0)
+
+          # Strip https:// from URI if user included it
+          COV_URI_CLEAN=$(echo "$COV_URI" | sed 's|^https://||')
+
+          echo "Getting coverity results from: https://$COV_URI_CLEAN/api/viewContents/issues/v1/$COV_REPORT?projectId=$COV_PROJECT"
+          if ! curl -sf -H "Authorization: Basic $AUTH" \
+            "https://$COV_URI_CLEAN/api/viewContents/issues/v1/$COV_REPORT?projectId=$COV_PROJECT" \
+            -o ${{ github.workspace }}/coverity-artifacts/coverity-results.json; then
+            echo "::error::Failed to fetch Coverity results from server"
+            exit 1
+          fi
+
+          ISSUES=$(jq -r '.viewContentsV1.totalRows // 0' ${{ github.workspace }}/coverity-artifacts/coverity-results.json)
+          echo "Found $ISSUES issue(s)"
+
+          if [ "$ISSUES" -gt 0 ]; then
+            echo ""
+            echo "*********************************************************************************"
+            echo "$ISSUES issues were found that were either New or Triaged but not Fixed."
+            echo ""
+            jq -r '.viewContentsV1.rows[] | "CID: \(.cid), Display Impact: \(.displayImpact)"' \
+              ${{ github.workspace }}/coverity-artifacts/coverity-results.json
+            echo "*********************************************************************************"
+            echo ""
+            exit 1
+          fi
+
+      - name: Upload Documentation Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: doxygen-documentation
+          path: src/build/Debug/docs/html
+          retention-days: 30
+
+      - name: Upload Coverity Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverity-report-${{ github.run_number }}
+          path: |
+            src/idir/build-log.txt
+            ${{ github.workspace }}/coverity-artifacts/
+          retention-days: 14
+

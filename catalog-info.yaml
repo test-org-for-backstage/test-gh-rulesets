@@ -1,0 +1,42 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: "dorothy_woodard"
+  description: "Est qui similique e"
+  annotations:
+    jira/project-key: "Rerum molestias ad d"
+    github.com/project-slug: "test-org-for-backstage/test-gh-rulesets"
+    backstage.io/techdocs-ref: "dir:."
+
+  tags:
+    - embedded
+    - bare-metal
+    - "h7"
+    - c
+    - c++
+  links:
+     # DevOps alert entry points
+    - url: "https://github.com/test-org-for-backstage/test-gh-rulesets/actions"
+      title: CI Pipelines
+      icon: github
+
+    - url: "https://github.com/test-org-for-backstage/test-gh-rulesets/actions/workflows/build.yml"
+      title: Build Pipeline
+      icon: build
+
+    - url: "https://github.com/test-org-for-backstage/test-gh-rulesets/actions/workflows/unit-test.yml"
+      title: Unit Tests
+      icon: check
+	  
+    - url: "https://github.com/test-org-for-backstage/test-gh-rulesets/actions/workflows/code-complexity.yml"
+      title: Code Quality
+      icon: analytics
+      
+    - url: "https://eaton-corp.atlassian.net/jira/software/c/projects/Rerum molestias ad d/summary"
+      title: Jira Project
+      icon: dashboard
+spec:
+  type: service
+  lifecycle: experimental
+  owner: "group:default/group:default/quia reiciendis et o"
+  system: Embed

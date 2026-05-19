@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Debug Dorothy Woodard with OpenOCD",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "openocd",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/src/build/Debug/dorothy_woodard.elf",
+            "device": "STM32H753ZI",
+            "configFiles": [
+                "${workspaceFolder}/tools/openocd/scripts/interface/stlink.cfg",
+                "${workspaceFolder}/tools/openocd/scripts/target/stm32h7x.cfg"
+            ],
+            "runToEntryPoint": "main",
+            "preLaunchTask": "Build and Flash Application",
+            "svdFile": "${workspaceFolder}/.vscode/STM32H753ZIx.svd"
+        }
+    ]
+}

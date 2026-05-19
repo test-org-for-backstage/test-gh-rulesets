@@ -1,0 +1,50 @@
+
+name: Unit Tests
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  checks: write
+  contents: read
+  issues: read
+  packages: read
+  pull-requests: write
+  statuses: read
+  actions: read
+
+
+jobs:
+  run_unit_test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # This method sets up git to to handle connections to the etn-ccis repos using app token.
+    - name: Get Token for CCIS Repo access
+      id: get_gh_app_token
+      uses: etn-ccis/edge-composite-actions/common/get_github_app_token@v0.31
+      with:
+        application_id: ${{ secrets.CCIS_RTOS_CI_APP_ID }}
+        application_private_key: ${{ secrets.CCIS_RTOS_CI_APP_PRIVATE_KEY }}
+        application_installation_org: etn-ccis
+        add_token_to_gitconfig: true
+
+    # workaround when working in container, https://github.com/actions/runner/issues/2058
+    # use ${{ env.WORKSPACE }} in succeeding steps to access github workspace path
+    - name: Set Github workspace environment variable
+      run: |
+        if [[ -n "${{ job.container.id }}" ]];then
+          echo "WORKSPACE=$GITHUB_WORKSPACE" >> $GITHUB_ENV
+        else
+          echo "WORKSPACE=${{ github.workspace }}" >> $GITHUB_ENV
+        fi
+      shell: bash
+
+    - name: Run unit test cases
+      uses: etn-ccis/edge-devops-actions-test-unit/gtest@v1.3.0
+      with:
+        test_directory: ${{ env.WORKSPACE }}/test

@@ -1,0 +1,46 @@
+
+name: Code Complexity Report
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  complexity_analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Analyze code complexity
+      uses: etn-ccis/edge-devops-actions-complexity-lizard/lizard@v6
+      with:
+        project-path: './src'
+        output-file: 'lizard-report.txt'
+
+    - name: Upload complexity report
+      if: always()
+      uses: actions/upload-artifact@v4
+      id: upload-artifact
+      with:
+        name: lizard-complexity-report
+        path: lizard-report.txt
+
+    - name: Comment on PR with artifact link
+      if: github.event_name == 'pull_request' && always()
+      uses: actions/github-script@v7
+      with:
+        script: |
+            const artifactUrl = `https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}`;
+            const artifactId = '${{ steps.upload-artifact.outputs.artifact-id }}';
+            const downloadUrl = `https://github.com/${{ github.repository }}/suites/${{ github.run_id }}/artifacts/${artifactId}`;
+            const comment = `## Code Complexity Report 📊\n\nThe code complexity analysis has completed.\n\n🔗 [View run details](${artifactUrl})\n📥 [Download complexity report](${downloadUrl})`;
+            github.rest.issues.createComment({
+                issue_number: context.issue.number,
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                body: comment
+            });
+

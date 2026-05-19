@@ -1,0 +1,46 @@
+# Doxyfile.in - Doxygen configuration template
+# This file will be processed by CMake configure_file() command
+
+# Project information
+PROJECT_NAME           = "@PROJECT_NAME@"
+PROJECT_NUMBER         = "@PROJECT_VERSION@"
+PROJECT_BRIEF          = "@PROJECT_BRIEF@"
+
+# Output configuration
+OUTPUT_DIRECTORY       = @DOXYGEN_OUTPUT_DIR@
+
+# Input configuration
+INPUT                  = @DOXYGEN_INPUT_DIRS@ \
+                         @DOXYGEN_MAINPAGE@
+RECURSIVE              = YES
+FILE_PATTERNS          = *.c *.h *.cpp *.hpp *.dox
+EXCLUDE_PATTERNS       = */test/* */build/* */.git/* */STM32*/*
+
+# Extraction settings - extract all code even if undocumented
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+
+# Output formats
+GENERATE_HTML          = YES
+HTML_HEADER            = @DOXYGEN_HEADER_HTML@
+HTML_EXTRA_STYLESHEET  = @DOXYGEN_AWESOME_CSS@ \
+                         @DOXYGEN_EATON_CSS@
+HTML_EXTRA_FILES       = @DOXYGEN_DARKMODE_JS@
+GENERATE_TREEVIEW      = YES
+DISABLE_INDEX          = NO
+FULL_SIDEBAR           = NO
+HTML_COLORSTYLE        = LIGHT
+HTML_COLORSTYLE_HUE    = 209
+HTML_COLORSTYLE_SAT    = 255
+HTML_COLORSTYLE_GAMMA  = 113
+
+# Warning settings
+WARN_IF_UNDOCUMENTED   = YES
+WARN_NO_PARAMDOC       = YES
+
+# Search
+SEARCHENGINE           = YES
+
+# Source browsing
+SOURCE_BROWSER         = YES
